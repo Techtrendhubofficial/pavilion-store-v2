@@ -447,4 +447,94 @@ export default function App() {
 
       {open && (
         <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 50, display: 'flex', justifyContent: 'flex-end' }}>
-          <div style={{ backgroundColor: '#fff', width: '100%', max
+          <div style={{ backgroundColor: '#fff', width: '100%', maxWidth: '360px', height: '100%', padding: '20px', boxSizing: 'border-box', overflowY: 'auto', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+            <div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #e5e7eb', paddingBottom: '12px', marginBottom: '12px' }}>
+                <h2 style={{ fontSize: '18px', fontWeight: 700, margin: 0 }}>Shopping Cart</h2>
+                <button onClick={() => setOpen(false)} style={{ background: 'none', border: 'none', fontSize: '20px', cursor: 'pointer' }}>✕</button>
+              </div>
+
+              {subtotal > 0 && (
+                <div style={{ backgroundColor: subtotal >= FREE_SHIPPING_THRESHOLD ? '#ecfdf5' : '#fef3c7', color: subtotal >= FREE_SHIPPING_THRESHOLD ? '#065f46' : '#92400e', fontSize: '12px', padding: '8px 10px', borderRadius: '8px', marginBottom: '12px', fontWeight: 600 }}>
+                  {subtotal >= FREE_SHIPPING_THRESHOLD
+                    ? '🎉 Free Tracked International Shipping unlocked!'
+                    : `Add $${(FREE_SHIPPING_THRESHOLD - subtotal).toFixed(2)} more for FREE shipping (otherwise $${FLAT_SHIPPING_RATE.toFixed(2)}).`}
+                </div>
+              )}
+
+              {cart.length === 0 ? (
+                <p style={{ color: '#6b7280', fontSize: '14px', textAlign: 'center', marginTop: '40px' }}>Your cart is empty.</p>
+              ) : (
+                cart.map((i) => (
+                  <div key={i.key} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 0', borderBottom: '1px solid #f3f4f6', gap: '8px' }}>
+                    <div style={{ fontSize: '13px', fontWeight: 600, flex: 1 }}>{i.name}</div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      <button onClick={() => updateQty(i.key, -1)} style={{ width: '24px', height: '24px', border: '1px solid #d1d5db', borderRadius: '4px', background: '#fff', cursor: 'pointer' }}>-</button>
+                      <span style={{ fontSize: '13px', fontWeight: 600 }}>{i.q}</span>
+                      <button onClick={() => updateQty(i.key, 1)} style={{ width: '24px', height: '24px', border: '1px solid #d1d5db', borderRadius: '4px', background: '#fff', cursor: 'pointer' }}>+</button>
+                    </div>
+                    <div style={{ fontSize: '13px', color: '#dc2626', fontWeight: 700, minWidth: '58px', textAlign: 'right' }}>
+                      ${(parseFloat(i.price) * i.q).toFixed(2)}
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+
+            {cart.length > 0 && (
+              <div style={{ borderTop: '1px solid #e5e7eb', paddingTop: '16px', marginTop: '16px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', color: '#6b7280', marginBottom: '6px' }}>
+                  <span>Subtotal</span>
+                  <span>${subtotal.toFixed(2)} USD</span>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', color: '#6b7280', marginBottom: '6px' }}>
+                  <span>Tracked International Shipping</span>
+                  <span style={{ color: shippingFee === 0 ? '#059669' : '#111827', fontWeight: 600 }}>
+                    {shippingFee === 0 ? 'FREE' : `$${shippingFee.toFixed(2)} USD`}
+                  </span>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 800, fontSize: '16px', marginBottom: '14px' }}>
+                  <span>Total</span>
+                  <span>${grandTotal} USD</span>
+                </div>
+                <button
+                  onClick={handleStripeCheckout}
+                  disabled={loadingCheckout}
+                  style={{
+                    width: '100%',
+                    backgroundColor: loadingCheckout ? '#6b7280' : '#111827',
+                    color: '#fff',
+                    border: 'none',
+                    borderRadius: '8px',
+                    padding: '13px',
+                    fontSize: '14px',
+                    fontWeight: 700,
+                    cursor: loadingCheckout ? 'not-allowed' : 'pointer'
+                  }}
+                >
+                  {loadingCheckout ? 'Redirecting to Stripe...' : `Secure Checkout ($${grandTotal} USD)`}
+                </button>
+                <div style={{ textAlign: 'center', fontSize: '11px', color: '#6b7280', marginTop: '8px' }}>
+                  Encrypted Card, Apple Pay &amp; Google Pay via Stripe
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      <footer id="policies" style={{ backgroundColor: '#fff', borderTop: '1px solid #e5e7eb', padding: '24px 20px', textAlign: 'center', fontSize: '13px', color: '#6b7280' }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '16px', marginBottom: '12px' }}>
+          {[{ k: 'about', l: 'About Us' }, { k: 'shipping', l: 'Shipping Policy' }, { k: 'refund', l: 'Return & Refund' }, { k: 'privacy', l: 'Privacy Policy' }, { k: 'terms', l: 'Terms' }, { k: 'contact', l: 'Contact Us' }].map((item) => (
+            <button key={item.k} onClick={() => { setPage(item.k); setProd(null); window.scrollTo(0, 0); }} style={{ background: 'none', border: 'none', color: '#374151', cursor: 'pointer', fontSize: '13px' }}>
+              {item.l}
+            </button>
+          ))}
+        </div>
+        <p style={{ margin: '0 0 4px 0', color: '#111827', fontWeight: 700 }}>© 2026 Pavilion Venture Enterprise. All rights reserved.</p>
+        <p style={{ margin: '0 0 4px 0' }}>Block C-10-06, Setia City Residences, Persiaran Setia Dagang, Seksyen U13, 40170 Shah Alam, Selangor, Malaysia</p>
+        <p style={{ margin: 0 }}>Email: support@pavilionventure.com · Tel: +60166787883 · Currency: USD ($)</p>
+      </footer>
+    </div>
+  );
+}
