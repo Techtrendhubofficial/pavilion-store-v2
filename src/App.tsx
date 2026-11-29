@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 
 interface Variant {
+  id?: string;
   label: string;
   price?: string;
   image?: string;
@@ -17,6 +18,9 @@ interface Product {
   variants?: Variant[];
   desc: string;
 }
+
+const FREE_SHIPPING_THRESHOLD = 50.0;
+const FLAT_SHIPPING_RATE = 6.9;
 
 const PRODUCTS: Product[] = [
   {
@@ -103,6 +107,10 @@ const PRODUCTS: Product[] = [
     oldPrice: "29.90",
     image: "https://cf.cjdropshipping.com/2048/42836846567.jpg",
     video: "",
+    variants: [
+      { id: "PV-US-13-BLUE", label: "Sapphire Blue", price: "21.90", image: "https://cf.cjdropshipping.com/2048/42836846567.jpg" },
+      { id: "PV-US-13-PINK", label: "Rose Pink", price: "21.90", image: "https://cf.cjdropshipping.com/2048/115317947014.jpg" }
+    ],
     desc: "Stylish crystal lipstick-shaped 32GB portable USB memory stick in Sapphire Blue, waterproof and shockproof gift design."
   },
   {
@@ -113,6 +121,10 @@ const PRODUCTS: Product[] = [
     oldPrice: "29.90",
     image: "https://cf.cjdropshipping.com/2048/115317947014.jpg",
     video: "",
+    variants: [
+      { id: "PV-US-13-PINK", label: "Rose Pink", price: "21.90", image: "https://cf.cjdropshipping.com/2048/115317947014.jpg" },
+      { id: "PV-US-13-BLUE", label: "Sapphire Blue", price: "21.90", image: "https://cf.cjdropshipping.com/2048/42836846567.jpg" }
+    ],
     desc: "Stylish crystal lipstick-shaped 32GB portable USB memory stick in Rose Pink, waterproof and shockproof gift design."
   },
   {
@@ -160,7 +172,7 @@ export default function App() {
     const params = new URLSearchParams(window.location.search);
     const id = params.get('product');
     if (id) {
-      const found = PRODUCTS.find((p) => p.id === id) || null;
+      const found = PRODUCTS.find((p) => p.id.toLowerCase() === id.toLowerCase()) || null;
       setProd(found);
       setSelectedVar(found?.variants?.[0] || null);
     }
@@ -198,8 +210,9 @@ export default function App() {
 
   const addCart = (p: Product, v: Variant | null = null) => {
     const activeVar = v || p.variants?.[0] || null;
-    const itemKey = activeVar ? `${p.id}-${activeVar.label}` : p.id;
-    const itemName = activeVar ? `${p.name} (${activeVar.label})` : p.name;
+    const itemId = activeVar?.id || p.id;
+    const itemKey = activeVar ? `${itemId}-${activeVar.label}` : p.id;
+    const itemName = activeVar ? `${p.name.replace(/\s*\([^)]*\)$/, '')} (${activeVar.label})` : p.name;
     const itemPrice = activeVar?.price || p.price;
     const itemImage = activeVar?.image || p.image;
 
@@ -207,7 +220,7 @@ export default function App() {
       const ex = prev.find((i) => i.key === itemKey);
       return ex
         ? prev.map((i) => (i.key === itemKey ? { ...i, q: i.q + 1 } : i))
-        : [...prev, { key: itemKey, id: p.id, name: itemName, price: itemPrice, image: itemImage, q: 1 }];
+        : [...prev, { key: itemKey, id: itemId, name: itemName, price: itemPrice, image: itemImage, q: 1 }];
     });
     setOpen(true);
   };
@@ -220,14 +233,30 @@ export default function App() {
     );
   };
 
+  const subtotal = cart.reduce((s, i) => s + parseFloat(i.price) * i.q, 0);
+  const shippingFee = subtotal === 0 ? 0 : (subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : FLAT_SHIPPING_RATE);
+  const grandTotal = (subtotal + shippingFee).toFixed(2);
+
   const handleStripeCheckout = async () => {
     if (cart.length === 0 || loadingCheckout) return;
     setLoadingCheckout(true);
     try {
+      const checkoutItems = [...cart];
+      if (shippingFee > 0) {
+        checkoutItems.push({
+          key: 'SHIPPING-USD',
+          id: 'SHIPPING',
+          name: 'Tracked International Shipping (Orders under $50)',
+          price: shippingFee.toFixed(2),
+          image: '',
+          q: 1
+        });
+      }
+
       const res = await fetch('/api/create-checkout-session', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ items: cart }),
+        body: JSON.stringify({ items: checkoutItems, shipping: shippingFee }),
       });
 
       const data = await res.json();
@@ -243,18 +272,17 @@ export default function App() {
     }
   };
 
-  const total = cart.reduce((s, i) => s + parseFloat(i.price) * i.q, 0).toFixed(2);
   const categories = ['All', ...Array.from(new Set(PRODUCTS.map((p) => p.category)))];
   const list = cat === 'All' ? PRODUCTS : PRODUCTS.filter((p) => p.category === cat);
 
   const policies: Record<string, { t: string; c: string }> = {
     about: {
       t: "About Us",
-      c: "Pavilion Venture is an international online store serving customers across the United States, UK, Canada, Australia, and the Middle East with free tracked delivery."
+      c: "Pavilion Venture is an international online store serving customers across the United States, UK, Canada, Australia, and the Middle East with tracked delivery."
     },
     shipping: {
       t: "Shipping Policy",
-      c: "Destinations: US, UK, Canada, Australia, New Zealand, Ireland, UAE, Saudi Arabia, Kuwait, Qatar, Bahrain, Oman.\nProcessing: 1–3 business days.\nDelivery: 6–12 business days via Free Tracked International Shipping."
+      c: "Destinations: US, UK, Canada, Australia, New Zealand, Ireland, UAE, Saudi Arabia, Kuwait, Qatar, Bahrain, Oman.\nProcessing: 1–3 business days.\nShipping Cost: FREE Tracked Shipping on orders $50.00 USD and above ($6.90 USD flat rate for orders under $50.00).\nDelivery: 6–12 business days via Tracked International Shipping."
     },
     refund: {
       t: "Return & Refund Policy",
@@ -274,13 +302,14 @@ export default function App() {
     }
   };
 
+  const activeSku = prod ? (selectedVar?.id || prod.id) : '';
   const activePrice = prod ? (selectedVar?.price || prod.price) : '0';
   const activeImage = prod ? (selectedVar?.image || prod.image) : '';
 
   return (
     <div style={{ fontFamily: 'system-ui, sans-serif', color: '#111827', backgroundColor: '#f9fafb', minHeight: '100vh', display: 'flex', flexDirection: 'column', margin: 0 }}>
       <div style={{ backgroundColor: '#111827', color: '#fff', textAlign: 'center', fontSize: '12px', padding: '8px' }}>
-        Free Tracked Worldwide Shipping · All Prices in USD ($)
+        Tracked Worldwide Shipping · Free on Orders $50+ USD · All Prices in USD ($)
       </div>
 
       {checkoutStatus === 'success' && (
@@ -308,7 +337,7 @@ export default function App() {
             ))}
           </nav>
           <button onClick={() => setOpen(true)} style={{ backgroundColor: '#111827', color: '#fff', border: 'none', borderRadius: '8px', padding: '8px 14px', fontSize: '13px', fontWeight: 600, cursor: 'pointer' }}>
-            Cart ({cart.reduce((s, i) => s + i.q, 0)}) · ${total}
+            Cart ({cart.reduce((s, i) => s + i.q, 0)}) · ${grandTotal}
           </button>
         </div>
       </header>
@@ -338,7 +367,7 @@ export default function App() {
                 )}
               </div>
               <div>
-                <div style={{ fontSize: '12px', color: '#6b7280', fontWeight: 600 }}>{prod.category} · SKU: {prod.id}</div>
+                <div style={{ fontSize: '12px', color: '#6b7280', fontWeight: 600 }}>{prod.category} · SKU: {activeSku}</div>
                 <h1 style={{ fontSize: '22px', fontWeight: 700, margin: '8px 0 12px 0' }}>{prod.name}</h1>
                 <div style={{ fontSize: '24px', fontWeight: 800, color: '#dc2626', marginBottom: '12px' }}>
                   ${activePrice} USD <span style={{ fontSize: '15px', color: '#9ca3af', textDecoration: 'line-through', fontWeight: 400 }}>${prod.oldPrice}</span>
@@ -385,7 +414,14 @@ export default function App() {
             {list.map((p) => (
               <div key={p.id} style={{ backgroundColor: '#fff', borderRadius: '12px', border: '1px solid #e5e7eb', padding: '16px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
                 <div>
-                  <img src={p.image} alt={p.name} onClick={() => viewProd(p)} style={{ width: '100%', height: '200px', objectFit: 'contain', backgroundColor: '#f9fafb', borderRadius: '8px', marginBottom: '12px', cursor: 'pointer' }} />
+                  <div style={{ position: 'relative' }}>
+                    <img src={p.image} alt={p.name} onClick={() => viewProd(p)} style={{ width: '100%', height: '200px', objectFit: 'contain', backgroundColor: '#f9fafb', borderRadius: '8px', marginBottom: '12px', cursor: 'pointer' }} />
+                    {p.video && (
+                      <span onClick={() => viewProd(p)} style={{ position: 'absolute', bottom: '20px', right: '8px', backgroundColor: 'rgba(17,24,39,0.85)', color: '#fff', fontSize: '11px', fontWeight: 600, padding: '3px 8px', borderRadius: '6px', cursor: 'pointer' }}>
+                        ▶ Video
+                      </span>
+                    )}
+                  </div>
                   <div style={{ fontSize: '11px', color: '#6b7280', fontWeight: 600 }}>
                     {p.category}{p.variants ? ` · ${p.variants.length} Options` : ''}
                   </div>
@@ -398,7 +434,7 @@ export default function App() {
                   </div>
                   <div style={{ display: 'flex', gap: '8px' }}>
                     <button onClick={() => (p.variants ? viewProd(p) : addCart(p))} style={{ flex: 1, backgroundColor: '#111827', color: '#fff', border: 'none', borderRadius: '8px', padding: '9px', fontSize: '13px', fontWeight: 600, cursor: 'pointer' }}>
-                      {p.variants ? 'Select Size' : 'Add to Cart'}
+                      {p.variants ? 'Select Option' : 'Add to Cart'}
                     </button>
                     <button onClick={() => viewProd(p)} style={{ backgroundColor: '#f3f4f6', color: '#111827', border: '1px solid #d1d5db', borderRadius: '8px', padding: '9px 12px', fontSize: '13px', fontWeight: 600, cursor: 'pointer' }}>Details</button>
                   </div>
@@ -411,79 +447,4 @@ export default function App() {
 
       {open && (
         <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 50, display: 'flex', justifyContent: 'flex-end' }}>
-          <div style={{ backgroundColor: '#fff', width: '100%', maxWidth: '360px', height: '100%', padding: '20px', boxSizing: 'border-box', overflowY: 'auto', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-            <div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #e5e7eb', paddingBottom: '12px', marginBottom: '16px' }}>
-                <h2 style={{ fontSize: '18px', fontWeight: 700, margin: 0 }}>Shopping Cart</h2>
-                <button onClick={() => setOpen(false)} style={{ background: 'none', border: 'none', fontSize: '20px', cursor: 'pointer' }}>✕</button>
-              </div>
-              {cart.length === 0 ? (
-                <p style={{ color: '#6b7280', fontSize: '14px', textAlign: 'center', marginTop: '40px' }}>Your cart is empty.</p>
-              ) : (
-                cart.map((i) => (
-                  <div key={i.key} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 0', borderBottom: '1px solid #f3f4f6', gap: '8px' }}>
-                    <div style={{ fontSize: '13px', fontWeight: 600, flex: 1 }}>{i.name}</div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                      <button onClick={() => updateQty(i.key, -1)} style={{ width: '24px', height: '24px', border: '1px solid #d1d5db', borderRadius: '4px', background: '#fff', cursor: 'pointer' }}>-</button>
-                      <span style={{ fontSize: '13px', fontWeight: 600 }}>{i.q}</span>
-                      <button onClick={() => updateQty(i.key, 1)} style={{ width: '24px', height: '24px', border: '1px solid #d1d5db', borderRadius: '4px', background: '#fff', cursor: 'pointer' }}>+</button>
-                    </div>
-                    <div style={{ fontSize: '13px', color: '#dc2626', fontWeight: 700, minWidth: '58px', textAlign: 'right' }}>
-                      ${(parseFloat(i.price) * i.q).toFixed(2)}
-                    </div>
-                  </div>
-                ))
-              )}
-            </div>
-
-            {cart.length > 0 && (
-              <div style={{ borderTop: '1px solid #e5e7eb', paddingTop: '16px', marginTop: '16px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', color: '#6b7280', marginBottom: '6px' }}>
-                  <span>Tracked International Shipping</span>
-                  <span style={{ color: '#059669', fontWeight: 600 }}>FREE</span>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 800, fontSize: '16px', marginBottom: '14px' }}>
-                  <span>Total</span>
-                  <span>${total} USD</span>
-                </div>
-                <button
-                  onClick={handleStripeCheckout}
-                  disabled={loadingCheckout}
-                  style={{
-                    width: '100%',
-                    backgroundColor: loadingCheckout ? '#6b7280' : '#111827',
-                    color: '#fff',
-                    border: 'none',
-                    borderRadius: '8px',
-                    padding: '13px',
-                    fontSize: '14px',
-                    fontWeight: 700,
-                    cursor: loadingCheckout ? 'not-allowed' : 'pointer'
-                  }}
-                >
-                  {loadingCheckout ? 'Redirecting to Stripe...' : `Secure Checkout ($${total} USD)`}
-                </button>
-                <div style={{ textAlign: 'center', fontSize: '11px', color: '#6b7280', marginTop: '8px' }}>
-                  Encrypted Card, Apple Pay &amp; Google Pay via Stripe
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
-
-      <footer style={{ backgroundColor: '#fff', borderTop: '1px solid #e5e7eb', padding: '24px 20px', textAlign: 'center', fontSize: '13px', color: '#6b7280' }}>
-        <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '16px', marginBottom: '12px' }}>
-          {[{ k: 'about', l: 'About Us' }, { k: 'shipping', l: 'Shipping Policy' }, { k: 'refund', l: 'Return & Refund' }, { k: 'privacy', l: 'Privacy Policy' }, { k: 'terms', l: 'Terms' }, { k: 'contact', l: 'Contact Us' }].map((item) => (
-            <button key={item.k} onClick={() => { setPage(item.k); setProd(null); window.scrollTo(0, 0); }} style={{ background: 'none', border: 'none', color: '#374151', cursor: 'pointer', fontSize: '13px' }}>
-              {item.l}
-            </button>
-          ))}
-        </div>
-        <p style={{ margin: '0 0 4px 0', color: '#111827', fontWeight: 700 }}>© 2026 Pavilion Venture Enterprise. All rights reserved.</p>
-        <p style={{ margin: '0 0 4px 0' }}>Block C-10-06, Setia City Residences, Persiaran Setia Dagang, Seksyen U13, 40170 Shah Alam, Selangor, Malaysia</p>
-        <p style={{ margin: 0 }}>Email: support@pavilionventure.com · Tel: +60166787883 · Currency: USD ($)</p>
-      </footer>
-    </div>
-  );
-}
+          <div style={{ backgroundColor: '#fff', width: '100%', max
