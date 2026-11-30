@@ -40,7 +40,7 @@ const PRODUCTS: Product[] = [
     price: "22.90",
     oldPrice: "32.00",
     image: "https://cf.cjdropshipping.com/quick/product/17cb4deb-f608-4add-9276-61729d994e7b.jpg",
-    video: "/videos/c5053ec2cbd54d46a0edaf1cfb62084e-d3dc9e7bfb52d7e09b8c6640734cf3dd-ld.mp4",
+    video: "/videos/charging-cable-stand.mp4",
     desc: "240W high-speed Type-C to Type-C charging cable with built-in foldable desktop phone stand."
   },
   {
@@ -76,7 +76,7 @@ const PRODUCTS: Product[] = [
     price: "69.90",
     oldPrice: "95.00",
     image: "https://cf.cjdropshipping.com/4dd4c97d-2a6a-4842-b0f8-489e87cfdc5b.jpg",
-    video: "/videos/346fd8e6cf3b4fc09746bb61c13abf67-c9ecf58f42330638044a637a27ff3056-ld.mp4",
+    video: "/videos/garment-travel-bag.mp4",
     desc: "2-in-1 convertible hanging garment bag and carry-on travel duffle with dedicated shoe compartment."
   },
   {
@@ -86,7 +86,7 @@ const PRODUCTS: Product[] = [
     price: "44.90",
     oldPrice: "64.00",
     image: "https://oss-cf.cjdropshipping.com/product/2026/04/10/09/7026c535-dccb-4ca5-85d6-03731e36a688.jpg",
-    video: "/videos/711225415a034b35b8cbf7b629bde1c7-89d9a16e53244a9f29c42a1e61c7aff3-ld.mp4",
+    video: "/videos/neck-massager.mp4",
     desc: "3-mode sonic vibration, thermal warmth, and EMS microcurrent device for neck and jawline skin tightening."
   },
   {
@@ -96,7 +96,7 @@ const PRODUCTS: Product[] = [
     price: "34.90",
     oldPrice: "49.00",
     image: "https://cf.cjdropshipping.com/1623900076083.jpg",
-    video: "/videos/1d01e949f75644599b98e98905c51ede-59444dc31a0d7d7e84a3a8ff62728b30-ld.mp4",
+    video: "/videos/car-vacuum.mp4",
     desc: "Lightweight cordless portable vacuum cleaner with strong suction for car interiors, sofas, and keyboards."
   },
   {
@@ -134,7 +134,7 @@ const PRODUCTS: Product[] = [
     price: "21.90",
     oldPrice: "31.00",
     image: "https://cf.cjdropshipping.com/1620871830175.jpg",
-    video: "/videos/413b03660f824f96a9dca8b8a85dcbab-521f294b3a07e66f5d08718946b94c7a-ld.mp4",
+    video: "/videos/beard-straightener.mp4",
     desc: "Anti-scald PTC fast-heating straightening brush for smooth hair and beard styling in minutes."
   },
   {
@@ -144,7 +144,7 @@ const PRODUCTS: Product[] = [
     price: "27.90",
     oldPrice: "39.90",
     image: "https://oss-cf.cjdropshipping.com/product/2026/09/08/09/fbb74ee0-173b-4eae-93c0-b2776242b70d.jpg",
-    video: "/videos/af10001b08be4e4fadd552ce96c05857-457be73b9ca938a39fc50e4670ec4aee-ld.mp4",
+    video: "",
     desc: "Compact rapid-heating handheld steam iron for wrinkles removal at home or on business trips."
   }
 ];
