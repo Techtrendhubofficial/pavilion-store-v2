@@ -115,7 +115,7 @@ const PRODUCTS: Product[] = [
     video: "",
     variants: [
       { id: "PV-US-13-BLUE", label: "Sapphire Blue", price: "21.90", image: "https://cf.cjdropshipping.com/2048/42836846567.jpg" },
-      { id: "PV-US-13-PINK", label: "Rose Pink", price: "21.90", image: "https://cf.cjdropshipping.com/2048/115317947014.jpg" }
+      { id: "PV-US-13-PINK", label: "Rose Pink", price: "21.90", image: "https://cf.cjdropshipping.com/2048/2529109477647.png" }
     ],
     desc: "Stylish crystal lipstick-shaped 32GB portable USB memory stick in Sapphire Blue, waterproof and shockproof gift design."
   },
@@ -125,10 +125,10 @@ const PRODUCTS: Product[] = [
     name: "Crystal Cylinder Lipstick 32GB USB Flash Drive (Rose Pink)",
     price: "21.90",
     oldPrice: "29.90",
-    image: "https://cf.cjdropshipping.com/2048/115317947014.jpg",
+    image: "https://cf.cjdropshipping.com/2048/2529109477647.png",
     video: "",
     variants: [
-      { id: "PV-US-13-PINK", label: "Rose Pink", price: "21.90", image: "https://cf.cjdropshipping.com/2048/115317947014.jpg" },
+      { id: "PV-US-13-PINK", label: "Rose Pink", price: "21.90", image: "https://cf.cjdropshipping.com/2048/2529109477647.png" },
       { id: "PV-US-13-BLUE", label: "Sapphire Blue", price: "21.90", image: "https://cf.cjdropshipping.com/2048/42836846567.jpg" }
     ],
     desc: "Stylish crystal lipstick-shaped 32GB portable USB memory stick in Rose Pink, waterproof and shockproof gift design."
@@ -398,6 +398,9 @@ export default function App() {
   const activeSku = prod ? (selectedVar?.id || prod.id) : '';
   const activePrice = prod ? (selectedVar?.price || prod.price) : '0';
   const activeImage = prod ? (selectedVar?.image || prod.image) : '';
+  const activeTitle = prod
+    ? (selectedVar ? `${prod.name.replace(/\s*\([^)]*\)$/, '')} (${selectedVar.label})` : prod.name)
+    : '';
 
   return (
     <div style={{ fontFamily: 'system-ui, sans-serif', color: '#111827', backgroundColor: '#f9fafb', minHeight: '100vh', display: 'flex', flexDirection: 'column', margin: 0 }}>
@@ -447,7 +450,7 @@ export default function App() {
             <button onClick={() => goHome('All')} style={{ background: 'none', border: 'none', color: '#4b5563', cursor: 'pointer', marginBottom: '16px' }}>← Back to Products</button>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '24px', alignItems: 'start' }}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                <img src={activeImage} alt={prod.name} style={{ width: '100%', maxHeight: '360px', objectFit: 'contain', borderRadius: '10px', backgroundColor: '#f3f4f6', padding: '12px', boxSizing: 'border-box' }} />
+                <img src={activeImage} alt={activeTitle} style={{ width: '100%', maxHeight: '360px', objectFit: 'contain', borderRadius: '10px', backgroundColor: '#f3f4f6', padding: '12px', boxSizing: 'border-box' }} />
                 {prod.video && (
                   <video
                     src={prod.video}
@@ -461,7 +464,7 @@ export default function App() {
               </div>
               <div>
                 <div style={{ fontSize: '12px', color: '#6b7280', fontWeight: 600 }}>{prod.category} · SKU: {activeSku}</div>
-                <h1 style={{ fontSize: '22px', fontWeight: 700, margin: '8px 0 12px 0' }}>{prod.name}</h1>
+                <h1 style={{ fontSize: '22px', fontWeight: 700, margin: '8px 0 12px 0' }}>{activeTitle}</h1>
                 <div style={{ fontSize: '24px', fontWeight: 800, color: '#dc2626', marginBottom: '12px' }}>
                   ${activePrice} USD <span style={{ fontSize: '15px', color: '#9ca3af', textDecoration: 'line-through', fontWeight: 400 }}>${prod.oldPrice}</span>
                 </div>
