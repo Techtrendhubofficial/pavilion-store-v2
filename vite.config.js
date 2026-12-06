@@ -8,7 +8,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: resolve(__dirname, 'index.html'),
-        my: resolve(__dirname, 'my/index.html'),
+        my: resolve(__dirname, 'my.html'),
       },
     },
   },
