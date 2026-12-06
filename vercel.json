@@ -1,8 +1,8 @@
 {
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api/$1" },
-    { "source": "/my/(.*)", "destination": "/index.html" },
-    { "source": "/my", "destination": "/index.html" },
+    { "source": "/my/return-policy", "destination": "/my/index.html" },
+    { "source": "/my/(.*)", "destination": "/my/index.html" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }
