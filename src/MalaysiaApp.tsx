@@ -264,4 +264,4 @@ const checkoutStripe = async () => {
         .img-box img{width:100%;height:100%;object-fit:cover;display:block}
         .badge{position:absolute;top:12px;left:12px;background:rgba(31,36,33,.88);color:#F7E5C8;font-size:10.5px;font-weight:700;letter-spacing:.6px;padding:5px 10px;border-radius:999px}
         .card-body{padding:18px;display:flex;flex-direction:column;flex:1}
-        .cat-label{
+        ..cat-label{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:6px}
