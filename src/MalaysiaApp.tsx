@@ -1,4 +1,4 @@
-一import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { MY_PRODUCTS, Product } from "./myProducts";
 
 interface CartItem {
