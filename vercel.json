@@ -2,6 +2,7 @@
   "rewrites": [
     { "source": "/my", "destination": "/my.html" },
     { "source": "/my/", "destination": "/my.html" },
-    { "source": "/((?!my|api|Images|videos|products\\.xml).*)", "destination": "/index.html" }
+    { "source": "/my/return-policy", "destination": "/my.html" },
+    { "source": "/((?!my|api|Images|videos|products\\.xml|feed\\.xml).*)", "destination": "/index.html" }
   ]
 }
