@@ -316,7 +316,14 @@ export default function MalaysiaApp() {
             <button className="global-link" onClick={() => navigateTo("return-policy")}>
               Return Policy
             </button>
-            <a className="global-link" href="/">
+            <a
+              className="global-link"
+              href="https://shop.pavilionventure.com/?store=us"
+              onClick={(e) => {
+                e.preventDefault();
+                window.location.assign("https://shop.pavilionventure.com/?store=us");
+              }}
+            >
               US Store (USD)
             </a>
             <button className="cart-trigger" onClick={() => setCartOpen(true)}>
