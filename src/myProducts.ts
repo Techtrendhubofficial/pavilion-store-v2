@@ -1,22 +1,15 @@
+
 export interface ProductVariant {
   sku: string;
   name: string;
   price: number;
   image?: string;
-}
-
-export interface Product {
-  id: string;
-  category: string;
-  badge: string;
-  title: string;
+}export interface ProductVariant {
+  sku: string;
+  name: string;
   price: number;
-  original_price: number | null;
-  image: string;
-  desc: string;
-  variants?: ProductVariant[];
+  image?: string;
 }
-
 export const MY_PRODUCTS: Product[] = [
   {
     id: "TTH-YABI-EYE-01-B1F1",
